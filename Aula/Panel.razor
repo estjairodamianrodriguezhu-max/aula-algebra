@@ -1,0 +1,136 @@
+@using Microsoft.AspNetCore.Components.Web
+@using System.Diagnostics
+@using System.Text.RegularExpressions
+@implements IDisposable
+<header><nav><strong><i>∑</i> Aula de Álgebra</strong>
+@foreach(var nombre in new[]{"Resolver","Contrarreloj","Tutor"}){
+<button class="@(vista==nombre?"activo":"")" @onclick="()=>vista=nombre">@nombre</button>
+}
+</nav></header>
+<main>
+@if(vista=="Resolver"){
+<small>01 / LABORATORIO</small>
+<h1>Sistemas lineales</h1>
+<div class="grid">
+<section>
+<div class="flex"><h2>Tu ejercicio</h2><button @onclick="Limpiar">Limpiar</button></div>
+<p>Una ecuación por línea. Usa x1, x₂ o letras como x, y, z, w. Puedes omitir los términos que valen cero.</p>
+<textarea aria-label="Ecuaciones" maxlength="2400" rows="6" spellcheck="false" @bind="texto" @bind:event="oninput" @bind:after="Invalidar"></textarea>
+<div class="flex"><span>Ejemplos</span><button @onclick="()=>Ejemplo(4)">4 × 4</button><button @onclick="()=>Ejemplo(5)">5 × 5</button></div>
+<label><input type="checkbox" @bind="posicional" @bind:after="Invalidar"/> Interpretar x por posición</label>
+@if(posicional){<p>Usa una x por columna en cada fila, sin índices. Escribe 0x si falta un término.</p>}
+<label>Método<select @bind="metodo" @bind:after="Resolver">@for(int i=0;i<Motor.Metodos.Length;i++){<option value="@i">@Motor.Metodos[i]</option>}</select></label>
+<button class="primary" @onclick="Resolver">Resolver paso a paso →</button>
+@if(error!=""){<p class="alert" role="alert">@error</p>}
+</section>
+@if(motor!=null){
+var paso=motor.Pasos[ind];
+<section>
+<div class="flex"><small>@Motor.Metodos[metodo]</small><span>@(ind+1) / @motor.Pasos.Count</span></div>
+<progress value="@(ind+1)" max="@motor.Pasos.Count"></progress>
+<h2>@paso.Titulo</h2><p>@paso.Motivo</p>
+<div class="matrix"><table>
+@if(paso.Matriz[0].Length==motor.X.Length+1){<thead><tr>@foreach(var v in motor.X){<th>@v</th>}<th>b</th></tr></thead>}
+<tbody>
+@for(int i=0;i<paso.Matriz.Length;i++){
+<tr class="@(i==paso.Fila?"focus":"")">@foreach(var v in paso.Matriz[i]){<td>@v</td>}</tr>}
+</tbody></table></div>
+<pre>@paso.Calculo</pre>
+<div class="flex"><button disabled="@(ind==0)" @onclick="()=>ind--">← Atrás</button>
+<select aria-label="Saltar al paso" class="jump" @bind="ind">@for(int i=0;i<motor.Pasos.Count;i++){<option value="@i">@(i+1) · @motor.Pasos[i].Titulo</option>}</select>
+<button class="next" disabled="@(ind==motor.Pasos.Count-1)" @onclick="()=>ind++">Siguiente →</button></div>
+<button class="link" @onclick="Consultar">Preguntar sobre este paso ↗</button>
+<details open="@(ind==motor.Pasos.Count-1)"><summary>Resultado</summary><pre>@motor.Resultado</pre><button @onclick="()=>ind=motor.Pasos.Count-1">Ver justificación</button></details>
+</section>
+}else{
+<section><small>GUÍA</small><h2>Elige tu estrategia</h2><p>Para seguir las operaciones por filas, comienza con Gauss-Jordan. Para trabajar con ecuaciones, prueba sustitución o igualación. Cramer y la inversa usan determinantes.</p><p>Selecciona un método para resolver el mismo ejercicio de otra manera.</p></section>}
+</div>
+}else if(vista=="Contrarreloj"){
+<small>02 / PRÁCTICA</small><h1>Contrarreloj</h1>
+<div class="grid"><section>
+<h2>Configura tu reto</h2>
+<label>Incógnitas<select @bind="tam" disabled="@activo"><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label>
+<label>Dificultad<select @bind="nivel" disabled="@activo"><option value="0">Inicial · triangular</option><option value="1">Intermedia · filas combinadas</option><option value="2">Avanzada · filas mezcladas</option></select></label>
+<p>Encuentra todos los enteros entre −5 y 5. Cada intento incorrecto añade 5 segundos. El reloj sigue si cambias de pestaña.</p>
+@if(!activo){<button class="primary" @onclick="Jugar">Iniciar reto →</button>}
+else{<button @onclick="Rendirse">Abandonar y estudiar solución</button>}
+<p>Mejor marca de la sesión · @(marcas.TryGetValue((tam,nivel),out var marca)?Tiempo(marca):"—")</p>
+</section><section>
+<small>TIEMPO + PENALIZACIONES</small><h1 class="time">@Tiempo(reloj.Elapsed+TimeSpan.FromSeconds(fallos*5))</h1>
+@if(reto!=null){
+<pre>@reto</pre>
+@if(activo){
+<div class="flex">@for(int i=0;i<valores.Length;i++){int j=i;<label>x@(j+1)<input class="numero" maxlength="8" @bind="valores[j]" @bind:event="oninput"/></label>}</div>
+<button class="primary" @onclick="Validar">Comprobar respuestas</button>}
+<p role="status">@mensaje</p>
+@if(!activo){<button @onclick="Estudiar">Ver cómo se resuelve</button>}
+}else{<p>El sistema aparecerá cuando inicies el reto.</p>}
+</section></div>
+}else{
+<small>03 / CONSULTAS</small><h1>Pregunta al tutor</h1>
+<div class="grid"><section><h2>Contexto del ejercicio</h2>
+@if(motor!=null){<small>@Motor.Metodos[metodo] · Paso @(ind+1)</small><h3>@motor.Pasos[ind].Titulo</h3><pre>@motor.Pasos[ind].Calculo</pre>}
+else{<p>Resuelve un sistema para hacer preguntas sobre sus pasos.</p>}
+<button @onclick="Volver">← Volver al ejercicio</button>
+</section><section><h2>Tutor local</h2><p>Usa reglas de álgebra y los cálculos de tu sistema. Escribe una duda o elige un ejemplo.</p>
+@foreach(string q in new[]{"¿Por qué este paso?","¿Qué es un pivote?","¿Cómo se calcula el determinante?","Explica la fila 2","¿Cómo compruebo?"}){<button class="chip" @onclick="()=>Preguntar(q)">@q</button>}
+<form @onsubmit="Enviar" @onsubmit:preventDefault><input aria-label="Pregunta" maxlength="300" placeholder="¿Cómo despejo x1?" @bind="pregunta" @bind:event="oninput"/><button class="primary">Preguntar ↑</button></form>
+<div aria-live="polite">@foreach(var item in chat){<h3>@item.Item1</h3><pre>@item.Item2</pre>}</div>
+</section></div>}
+</main>
+@code{
+ const string Cuaderno="2x1 + x2 + 2x3 + x4 = 5\n4x1 + 3x2 + 7x3 + 3x4 = 8\n-8x1 - x2 - x3 - 3x4 = 4\n6x1 + x2 + 2x3 - x4 = 1";
+ string vista="Resolver",texto=Cuaderno,error="",pregunta="",mensaje="";
+ int metodo,ind,tam=4,nivel,fallos;
+ bool posicional,activo;
+ Motor? motor;
+ List<(string,string)> chat=[];
+ string? reto;
+ string[] valores=[];
+ int[] meta=[];
+ Stopwatch reloj=new();
+ Dictionary<(int,int),TimeSpan> marcas=[];
+ System.Threading.Timer? timer;
+ protected override void OnInitialized()=>Resolver();
+ void Invalidar(){motor=null;error="";chat.Clear();ind=0;}
+ void Limpiar(){texto="";Invalidar();}
+ void Ejemplo(int n){texto=n==4?Cuaderno:"2x+y+z+w+v=16\n2x-y=0\nz-x=2\nw+y=6\nv-w=1";posicional=false;Resolver();}
+ void Resolver(){
+ Invalidar();
+ try{var m=new Motor(Sistema.Leer(texto,posicional));m.Resolver(metodo);motor=m;}
+ catch(FormatException e){error=e.Message;}}
+ void Consultar()=>vista="Tutor";
+ void Volver()=>vista="Resolver";
+ void Enviar()=>Preguntar(pregunta);
+ void Preguntar(string q){
+ if(string.IsNullOrWhiteSpace(q))return;
+ chat.Insert(0,(q,Tutor.Responder(q,motor,ind)));pregunta="";
+ if(chat.Count>15)chat.RemoveAt(15);}
+ static string Tiempo(TimeSpan d)=>$"{(int)d.TotalMinutes:00}:{d.Seconds:00}.{d.Milliseconds/100}";
+ void Jugar(){
+ var rng=Random.Shared;var range=Enumerable.Range(0,tam).ToArray();
+ meta=range.Select(_=>rng.Next(-5,6)).ToArray();
+ int[][] a=range.Select(i=>range.Select(j=>j==i?1:j==i+1?rng.Next(2)==0?-1:1:j>i?rng.Next(-1,2):0).ToArray()).ToArray();
+ // Sumar otra fila mantiene la solución única de la matriz triangular.
+ for(int i=1;i<tam;i++){
+ if(nivel>0)for(int j=0;j<tam;j++)a[i][j]+=a[i-1][j];
+ if(nivel==2)for(int j=0;j<tam;j++)a[i-1][j]-=2*a[i][j];}
+ if(nivel==2)rng.Shuffle(a);
+ var modelo=new Motor(new Sistema(range.Select(i=>"x"+(i+1)).ToArray(),[]));
+ reto=string.Join("\n",a.Select(r=>modelo.Ecuacion(r.Select(v=>(Q)v).Append((Q)range.Sum(j=>r[j]*meta[j])).ToArray())));
+ valores=new string[tam];mensaje="";fallos=0;activo=true;reloj.Restart();
+ timer?.Dispose();timer=new System.Threading.Timer(_=>{if(activo)_=InvokeAsync(StateHasChanged);},null,100,100);}
+ void Validar(){
+ if(!activo)return;
+ if(valores.Any(v=>!int.TryParse(v,out _))){mensaje="Completa cada casilla con un número entero.";return;}
+ int mal=meta.Where((v,i)=>v!=int.Parse(valores[i])).Count();
+ if(mal>0){fallos++;mensaje=$"Revisa {mal} valores. +5 segundos.";return;}
+ Parar();var t=reloj.Elapsed+TimeSpan.FromSeconds(fallos*5);
+ bool record=!marcas.TryGetValue((tam,nivel),out var antes)||t<antes;
+ if(record)marcas[(tam,nivel)]=t;
+ mensaje=(record?"¡Nueva mejor marca!":"¡Correcto!")+" "+string.Join(", ",meta.Select((v,i)=>$"x{i+1} = {v}"));}
+ void Parar(){activo=false;reloj.Stop();timer?.Dispose();}
+ void Rendirse(){Parar();mensaje="Reto abandonado. Sin marca.";Estudiar();}
+ void Estudiar(){texto=reto!;posicional=false;Resolver();Volver();}
+ public void Dispose()=>Parar();
+}
