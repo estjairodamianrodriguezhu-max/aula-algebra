@@ -9,7 +9,9 @@ Aplicación local en C# con Blazor interactivo de servidor y .NET 10 para estudi
 3. Abre **AulaAlgebra.sln** en la raíz. Si la barra verde dice «Seleccionar elemento de inicio», haz clic derecho sobre el proyecto **Aula** y elige **Establecer como proyecto de inicio**.
 4. Selecciona el perfil **Aula** y pulsa F5. Se abrirá http://localhost:5178 en el navegador. Mantén la aplicación en ejecución. Para detenerla usa Mayús + F5.
 
-También puedes ejecutar `dotnet run --project Aula` desde la raíz. La primera restauración puede requerir internet.
+Si Visual Studio muestra «Browser refresh server config provider must be exported», detén la depuración y haz doble clic en **Iniciar-Aula.cmd** desde el Explorador de archivos. Mantén la consola abierta. Esta ruta evita el depurador de Visual Studio. Para detener el servidor pulsa Ctrl + C.
+
+Desde una terminal en la raíz puedes usar `dotnet run --project Aula/Aula.csproj --no-launch-profile -- --urls http://localhost:5178` y abrir http://localhost:5178 manualmente. La primera restauración puede requerir internet. El perfil Aula desactiva la recarga en caliente. Reinicia la aplicación para ver cambios en el código.
 
 ## Resolver
 

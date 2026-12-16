@@ -2,9 +2,11 @@
   "profiles": {
     "Aula": {
       "commandName": "Project",
-      "launchBrowser": true,
+      "launchBrowser": false,
+      "hotReloadEnabled": false,
+      "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5178",
-      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development", "AULA_ABRIR": "1" }
     }
   }
 }
