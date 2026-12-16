@@ -33,15 +33,27 @@ public partial class Motor(Sistema sistema)
         if (Solucion is { } sol)
         {
             Resultado = string.Join("    ", I.Select(j => $"{X[j]} = {sol[j]}"));
-            var pruebas = I.Select(i =>
-            {
-                var sum = Suma(I.Select(j => A[i][j] * sol[j]));
-                if (!(sum - A[i][N]).Cero) throw new InvalidOperationException("La comprobación no coincide.");
-                return $"F{i + 1}   " + string.Join(" + ", I.Select(j => $"({A[i][j]})·({sol[j]})")) + $" = {sum}  ✓";
-            });
+            var pruebas = Comprobaciones().Select((fila,i)=>$"F{i+1}   {fila.Calculo} = {fila.Esperado} ✓");
             Add("Comprueba la solución", "Sustituye los valores en cada ecuación inicial. Cada suma debe coincidir con su término independiente.", string.Join("\n", pruebas), A);
         }
     }
+    public record Comprobacion(string Ecuacion, string Calculo, Q Suma, Q Esperado);
+
+    public IEnumerable<Comprobacion> Comprobaciones()
+    {
+        if (Solucion is not { } sol) yield break;
+        foreach (var fila in A)
+        {
+            var indices = I.Where(j => !fila[j].Cero).ToArray();
+            var productos = indices.Select(j => fila[j] * sol[j]).ToArray();
+            var suma = Suma(productos);
+            if (!(suma - fila[N]).Cero) throw new InvalidOperationException("La comprobación no coincide.");
+            string calculo = string.Join(" + ", indices.Select(j => $"({fila[j]})·({sol[j]})"));
+            calculo += "\n= " + string.Join(" + ", productos.Select(v => v.Neg ? $"({v})" : v.ToString()));
+            yield return new(Ecuacion(fila), calculo, suma, fila[N]);
+        }
+    }
+
     // En LU, la última columna acumula la solución de Ly = Pb.
     void Eliminar(int modo)
     {

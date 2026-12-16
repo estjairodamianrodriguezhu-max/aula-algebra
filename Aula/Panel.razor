@@ -2,20 +2,30 @@
 @using System.Diagnostics
 @using System.Text.RegularExpressions
 @implements IDisposable
-<header><nav><strong><i>∑</i> Aula de Álgebra</strong>
+<header><nav><strong><i>∑</i> Aula de Álgebra</strong><div class="tabs">
 @foreach(var nombre in new[]{"Resolver","Contrarreloj","Tutor"}){
-<button class="@(vista==nombre?"activo":"")" @onclick="()=>vista=nombre">@nombre</button>
+<button class="@(vista==nombre?"activo":"")" @onclick="()=>vista=nombre"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="@Icono(nombre)"/></svg>@nombre</button>
 }
-</nav></header>
+</div><button class="tema" aria-label="Cambiar tema" title="Cambiar tema" onclick="document.documentElement.classList.toggle('oscuro')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button></nav></header>
 <main>
+<div class="hero">
+<div><small>@(vista=="Resolver"?"Laboratorio de álgebra":vista=="Tutor"?"Consultas":"Práctica")</small>
+<h1>@(vista=="Resolver"?"Sistemas lineales":vista=="Tutor"?"Pregunta al tutor":"Contrarreloj")</h1></div>
+<svg class="orbit" viewBox="0 -8 345 132" aria-hidden="true">
+<circle cx="180" cy="58" r="45" fill="currentColor" opacity=".09"/>
+@for(int a=-30;a<=30;a+=10){
+<ellipse cx="180" cy="58" rx="110" ry="24" fill="none" stroke="currentColor" opacity=".52" transform="rotate(@a 180 58)"/>
+}
+<circle cx="290" cy="58" r="6" fill="#f59269"/><circle cx="113" cy="15" r="5" fill="currentColor"/>
+<path fill="currentColor" d="M45 40q0 14 14 14q-14 0 -14 14q0 -14 -14 -14q14 0 14 -14M310 10q0 9 9 9q-9 0 -9 9q0 -9 -9 -9q9 0 9 -9"/>
+</svg></div>
 @if(vista=="Resolver"){
-<small>01 / LABORATORIO</small>
-<h1>Sistemas lineales</h1>
+
 <div class="grid">
 <section>
-<div class="flex"><h2>Tu ejercicio</h2><button @onclick="Limpiar">Limpiar</button></div>
+<div class="flex"><h2><em>ƒ</em> Tu ejercicio</h2><button @onclick="Limpiar">Limpiar</button></div>
 <p>Una ecuación por línea. Usa x1, x₂ o letras como x, y, z, w. Puedes omitir los términos que valen cero.</p>
-<textarea aria-label="Ecuaciones" maxlength="2400" rows="6" spellcheck="false" @bind="texto" @bind:event="oninput" @bind:after="Invalidar"></textarea>
+<textarea aria-label="Ecuaciones" maxlength="2400" rows="5" spellcheck="false" @bind="texto" @bind:event="oninput" @bind:after="Invalidar"></textarea>
 <div class="flex"><span>Ejemplos</span><button @onclick="()=>Ejemplo(4)">4 × 4</button><button @onclick="()=>Ejemplo(5)">5 × 5</button></div>
 <label><input type="checkbox" @bind="posicional" @bind:after="Invalidar"/> Interpretar x por posición</label>
 @if(posicional){<p>Usa una x por columna en cada fila, sin índices. Escribe 0x si falta un término.</p>}
@@ -25,8 +35,8 @@
 </section>
 @if(motor!=null){
 var paso=motor.Pasos[ind];
-<section>
-<div class="flex"><small>@Motor.Metodos[metodo]</small><span>@(ind+1) / @motor.Pasos.Count</span></div>
+<section class="pasos">
+<div class="flex"><small>@Motor.Metodos[metodo]</small><span>Paso @(ind+1) / @motor.Pasos.Count</span></div>
 <progress value="@(ind+1)" max="@motor.Pasos.Count"></progress>
 <h2>@paso.Titulo</h2><p>@paso.Motivo</p>
 <div class="matrix"><table>
@@ -35,18 +45,19 @@ var paso=motor.Pasos[ind];
 @for(int i=0;i<paso.Matriz.Length;i++){
 <tr class="@(i==paso.Fila?"focus":"")">@foreach(var v in paso.Matriz[i]){<td>@v</td>}</tr>}
 </tbody></table></div>
-<pre>@paso.Calculo</pre>
+@if(ind>0 && paso.Calculo!=""){<pre>@paso.Calculo</pre>}
 <div class="flex"><button disabled="@(ind==0)" @onclick="()=>ind--">← Atrás</button>
 <select aria-label="Saltar al paso" class="jump" @bind="ind">@for(int i=0;i<motor.Pasos.Count;i++){<option value="@i">@(i+1) · @motor.Pasos[i].Titulo</option>}</select>
 <button class="next" disabled="@(ind==motor.Pasos.Count-1)" @onclick="()=>ind++">Siguiente →</button></div>
-<button class="link" @onclick="Consultar">Preguntar sobre este paso ↗</button>
-<details open="@(ind==motor.Pasos.Count-1)"><summary>Resultado</summary><pre>@motor.Resultado</pre><button @onclick="()=>ind=motor.Pasos.Count-1">Ver justificación</button></details>
+<button class="link" @onclick="Consultar">Preguntar sobre este paso</button>
+<Justificacion @key="motor" Datos="motor" Metodo="@Motor.Metodos[metodo]" Indice="ind"/>
+
 </section>
 }else{
 <section><small>GUÍA</small><h2>Elige tu estrategia</h2><p>Para seguir las operaciones por filas, comienza con Gauss-Jordan. Para trabajar con ecuaciones, prueba sustitución o igualación. Cramer y la inversa usan determinantes.</p><p>Selecciona un método para resolver el mismo ejercicio de otra manera.</p></section>}
 </div>
 }else if(vista=="Contrarreloj"){
-<small>02 / PRÁCTICA</small><h1>Contrarreloj</h1>
+
 <div class="grid"><section>
 <h2>Configura tu reto</h2>
 <label>Incógnitas<select @bind="tam" disabled="@activo"><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label>
@@ -67,7 +78,7 @@ else{<button @onclick="Rendirse">Abandonar y estudiar solución</button>}
 }else{<p>El sistema aparecerá cuando inicies el reto.</p>}
 </section></div>
 }else{
-<small>03 / CONSULTAS</small><h1>Pregunta al tutor</h1>
+
 <div class="grid"><section><h2>Contexto del ejercicio</h2>
 @if(motor!=null){<small>@Motor.Metodos[metodo] · Paso @(ind+1)</small><h3>@motor.Pasos[ind].Titulo</h3><pre>@motor.Pasos[ind].Calculo</pre>}
 else{<p>Resuelve un sistema para hacer preguntas sobre sus pasos.</p>}
@@ -79,6 +90,10 @@ else{<p>Resuelve un sistema para hacer preguntas sobre sus pasos.</p>}
 </section></div>}
 </main>
 @code{
+ static string Icono(string nombre)=>nombre switch{
+ "Resolver"=>"M6 3h12v18H6ZM9 7h6M9 11h1m4 0h1m-6 4h1m4 0h1",
+ "Tutor"=>"M4 4h16v13H9l-5 4ZM8 9h8m-8 4h5",
+ _=>"M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 14l3-4M10 2h4m-2 0v4"};
  const string Cuaderno="2x1 + x2 + 2x3 + x4 = 5\n4x1 + 3x2 + 7x3 + 3x4 = 8\n-8x1 - x2 - x3 - 3x4 = 4\n6x1 + x2 + 2x3 - x4 = 1";
  string vista="Resolver",texto=Cuaderno,error="",pregunta="",mensaje="";
  int metodo,ind,tam=4,nivel,fallos;

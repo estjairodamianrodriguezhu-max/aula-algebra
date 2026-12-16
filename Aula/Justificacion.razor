@@ -1,0 +1,61 @@
+@using Microsoft.AspNetCore.Components.Web
+@* El diálogo nativo conserva el foco, la posición y el paso de la resolución. *@
+<div class="resumen">
+    <button class="link" @onclick="()=>visible=!visible" aria-expanded="@(visible || Final ? "true":"false")" disabled="@Final">@(visible || Final ? "Resultado" : "Ver resultado")</button>
+    <button class="justificar" onclick="const d=document.getElementById('prueba');d.showModal();d.scrollTop=0">Ver justificación</button>
+</div>
+@if(visible || Final){<pre class="respuesta">@Datos.Resultado</pre>}
+<dialog id="prueba" aria-labelledby="titulo-prueba">
+    <form method="dialog" class="barra">
+        <small>@Metodo</small>
+        <button autofocus aria-label="Cerrar justificación">✕</button>
+    </form>
+    <div class="cuerpo">
+        <h2 id="titulo-prueba">Justificación del resultado</h2>
+        <pre class="respuesta">@Datos.Resultado</pre>
+        @if(Datos.Solucion is not null){
+            <h3>¿Cómo se obtiene cada valor?</h3>
+            @foreach(var paso in Datos.Pasos.Where(p=>p.Titulo=="Lee la última columna" || Datos.X.Any(v=>p.Titulo=="Calcula "+v))){
+                <article>
+                    <small>Paso @(Datos.Pasos.IndexOf(paso)+1) · @paso.Titulo</small>
+                    <p>@paso.Motivo</p>
+                    <pre>@paso.Calculo</pre>
+                </article>
+            }
+            @if(Datos.Pasos[^2].Titulo=="Lee la última columna"){
+                @for(int i=0;i<Datos.X.Length;i++){
+                    var cambio=Datos.Pasos.LastOrDefault(p=>p.Fila==i && p.Matriz[0].Length==Datos.X.Length+1);
+                    <details>
+                        <summary>¿De dónde sale @Datos.X[i] = @Datos.Solucion[i]?</summary>
+                        @if(cambio is null){
+                            <p>La ecuación ya estaba despejada. No hizo falta modificar esta fila.</p>
+                        }else{
+                            <p>Última operación sobre la fila @(i+1) · Paso @(Datos.Pasos.IndexOf(cambio)+1)</p>
+                            <b>@cambio.Titulo</b><p>@cambio.Motivo</p>
+                            <pre>@cambio.Calculo</pre>
+                        }
+                    </details>
+                }
+            }
+            <h3>Comprobación por sustitución</h3>
+            <p>Reemplazamos las incógnitas por sus valores en cada ecuación y comparamos la suma con el término independiente.</p>
+            @foreach(var fila in Datos.Comprobaciones()){
+                <article><b>@fila.Ecuacion</b><pre>@fila.Calculo</pre><strong class="ok">✓ @fila.Suma = @fila.Esperado</strong></article>
+            }
+        }else{
+            var ultimo=Datos.Pasos[^1];
+            <h3>@ultimo.Titulo</h3><p>@ultimo.Motivo</p>
+            <pre>@(ultimo.Calculo==""?"Todas las variables son libres.":ultimo.Calculo)</pre>
+            <p>Al terminar la reducción se obtienen estas igualdades.</p>
+            <pre>@string.Join("\n",ultimo.Matriz.Select(Datos.Ecuacion))</pre>
+        }
+        <form method="dialog"><button class="primary">Volver al paso @(Indice+1)</button></form>
+    </div>
+</dialog>
+@code {
+    [Parameter, EditorRequired] public Motor Datos {get;set;}=default!;
+    [Parameter] public string Metodo {get;set;}="";
+    [Parameter] public int Indice {get;set;}
+    bool Final=>Indice==Datos.Pasos.Count-1;
+    bool visible;
+}
