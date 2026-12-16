@@ -2,6 +2,10 @@
 
 Aplicación local en C# con Blazor interactivo de servidor y .NET 10 para estudiar sistemas lineales 4×4 y 5×5. El navegador muestra la interfaz y los cálculos se ejecutan en C# en tu equipo.
 
+![Resolver sistemas en Aula de Álgebra](docs/aula.png)
+
+[Ver el tema oscuro](docs/nocturno.png) · El botón de la esquina superior derecha cambia el tema y guarda la preferencia en este navegador.
+
 ## Visual Studio Insiders en Windows
 
 1. En Visual Studio Installer, instala **Desarrollo de ASP.NET y web** y el SDK de .NET 10. Usa Visual Studio 2026 Insiders o posterior compatible.
