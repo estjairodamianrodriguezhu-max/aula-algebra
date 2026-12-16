@@ -1,6 +1,8 @@
 # Aula de Álgebra
 
-Descomprime el ZIP y abre index.html en un navegador moderno. Puedes editar la carpeta completa en VS Code, sin instalar dependencias ni iniciar un servidor.
+Para editar el proyecto en Visual Studio Code, abre la paleta de comandos (Ctrl + Shift + P), elige **Git: Clone** y pega `https://github.com/estjairodamianrodriguezhu-max/aula-algebra.git`. Selecciona una carpeta local y abre el repositorio clonado.
+
+Para ejecutar la aplicación, abre `index.html` en Chrome o Firefox. Funciona sin servidor ni instalación de dependencias.
 
 ## Escribir un ejercicio
 
