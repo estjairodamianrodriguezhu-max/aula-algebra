@@ -1,6 +1,10 @@
 # Aula de Álgebra
 
-Aplicación local en C# con Blazor interactivo de servidor y .NET 10 para estudiar sistemas lineales 4×4 y 5×5. El navegador muestra la interfaz y los cálculos se ejecutan en C# en tu equipo.
+[**Abrir Aula de Álgebra en línea**](https://aula-algebra-jairo.zestyskunk2048.chatgpt.site)
+
+Aplicación en C# y .NET 10 para estudiar sistemas lineales 4×4 y 5×5. El enlace público usa Blazor WebAssembly y realiza los cálculos en el navegador. La solución de Visual Studio sigue utilizando Blazor de servidor en tu equipo.
+
+Para generar la versión estática, ejecuta `dotnet publish Web -c Release` desde la raíz y publica el contenido de `Web/bin/Release/net10.0/publish/wwwroot` en un servidor compatible con WebAssembly. El proyecto Web reutiliza el código de Aula. Los cambios en GitHub requieren una nueva publicación para aparecer en Sites.
 
 ![Resolver sistemas en Aula de Álgebra](docs/aula.png)
 
